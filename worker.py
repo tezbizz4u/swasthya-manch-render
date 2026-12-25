@@ -3,7 +3,7 @@ import concurrent.futures as cf, json, os, subprocess, sys, time
 src, out, k, n = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4]); os.makedirs(out, exist_ok=True)
 HF = os.path.expanduser("~/hf/node_modules/.bin/hyperframes"); os.environ["HYPERFRAMES_NO_TELEMETRY"] = "1"
 mine = [p for p in sorted(os.listdir(src)) if os.path.exists(f"{src}/{p}/piece.json")]
-mine = [p for i, p in enumerate(mine) if n == 0 or i % n == k]; t0 = time.time()
+mine = [sys.argv[5]] if len(sys.argv) > 5 else [p for i, p in enumerate(mine) if n == 0 or i % n == k]; t0 = time.time()
 def one(p):
     j = json.load(open(f"{src}/{p}/piece.json")); o = f"{out}/{p}.mp4"; t = time.time(); last = ""
     for _ in range(2):
