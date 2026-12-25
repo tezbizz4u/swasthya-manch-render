@@ -1,0 +1,9 @@
+name: which-keys
+on: { workflow_dispatch: {} }
+permissions: { contents: read }
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: echo "RENDER_TOKEN=${{ secrets.RENDER_TOKEN != '' }} RENDER=${{ secrets.RENDER != '' }} TOKEN=${{ secrets.TOKEN != '' }} GH_TOKEN=${{ secrets.GH_TOKEN != '' }} RENDER_KEY=${{ secrets.RENDER_KEY != '' }} RENDERTOKEN=${{ secrets.RENDERTOKEN != '' }} SM_PASS=${{ secrets.SM_PASS != '' }} SWASTHYA_MANCH_RENDER=${{ secrets.SWASTHYA_MANCH_RENDER != '' }}"
