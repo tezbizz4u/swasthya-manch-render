@@ -8,7 +8,7 @@ jobs:
     steps:
       - uses: actions/setup-python@v5
         with: { python-version: "3.11" }
-      - run: date; pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu && pip install -q voxcpm soundfile; date; nproc; free -g | head -2; lscpu | grep -E "Model name|avx512|amx" | cut -c1-200
+      - run: date; pip install -q torch==2.8.0 torchaudio==2.8.0 --index-url https://download.pytorch.org/whl/cpu && pip install -q voxcpm soundfile; date; nproc; free -g | head -2; lscpu | grep -E "Model name|avx512|amx" | cut -c1-200
       - run: |
           cat > t.py <<'P'
           import time, os, torch, soundfile as sf
