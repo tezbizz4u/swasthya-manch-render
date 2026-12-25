@@ -13,12 +13,11 @@ jobs:
           cat > t.py <<'P'
           import time, os, torch, soundfile as sf
           t=time.time(); torch.set_num_threads(os.cpu_count())
+          import voxcpm.model.voxcpm2 as X
+          X.pick_runtime_dtype = lambda d, x: "float32"
           from voxcpm import VoxCPM
-          m=VoxCPM.from_pretrained("openbmb/VoxCPM2",load_denoiser=False,device="cpu",optimize=False); print("ready",round(time.time()-t),flush=True)
-          P=next(m.tts_model.parameters()); print(P.dtype,flush=True)
-          for dt in (P.dtype, torch.float32, torch.bfloat16):
-              try:
-                  m.tts_model.to(dt); t=time.time(); a=m.generate(text="सर्दियों में रात का भोजन हल्का रखें, इससे पाचन आसान रहता है और नींद अच्छी आती है।",cfg_value=2.0,inference_timesteps=10); d=len(a)/m.tts_model.sample_rate; print(dt,"gen",round(time.time()-t,1),"audio",round(d,1),"x",round((time.time()-t)/d,1),flush=True)
-              except Exception as e: print(dt,"fail",repr(e)[:300],flush=True)
+          m=VoxCPM.from_pretrained("openbmb/VoxCPM2",load_denoiser=False,device="cpu",optimize=False); print("ready",round(time.time()-t),next(m.tts_model.parameters()).dtype,flush=True)
+          for q in range(2):
+              t=time.time(); a=m.generate(text="सर्दियों में रात का भोजन हल्का रखें, इससे पाचन आसान रहता है और नींद अच्छी आती है।",cfg_value=2.0,inference_timesteps=10,retry_badcase=False); d=len(a)/m.tts_model.sample_rate; print("gen",round(time.time()-t,1),"audio",round(d,1),"x",round((time.time()-t)/d,1),flush=True)
           P
           timeout 1300 python t.py
