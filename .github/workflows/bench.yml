@@ -1,0 +1,23 @@
+name: bench
+on: { workflow_dispatch: { inputs: { machines: { default: "18" } } } }
+permissions: { contents: read }
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    outputs: { m: "${{ steps.a.outputs.m }}" }
+    steps: [ { id: a, env: { N: "${{ inputs.machines }}" }, run: 'echo "m=$(seq -s, 0 $((N-1)) | sed "s/.*/[&]/")" >> "$GITHUB_OUTPUT"' } ]
+  draw:
+    needs: list
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy: { fail-fast: false, matrix: { k: "${{ fromJson(needs.list.outputs.m) }}" } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/cache@v4
+        with: { path: "~/hf\n~/.cache/hyperframes", key: hf-0.10.70-c }
+      - run: bash setup.sh
+      - run: python3 worker.py bench out ${{ matrix.k }} ${{ inputs.machines }}
+      - uses: actions/upload-artifact@v4
+        with: { name: "out-${{ matrix.k }}", path: out, retention-days: 1 }
