@@ -1,0 +1,24 @@
+name: voice-speed
+on: { workflow_dispatch: {} }
+permissions: { contents: read }
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: date; pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu && pip install -q voxcpm soundfile; date; nproc; free -g | head -2; lscpu | grep -E "Model name|avx512|amx" | cut -c1-200
+      - run: |
+          cat > t.py <<'P'
+          import time, os, torch, soundfile as sf
+          t=time.time(); torch.set_num_threads(os.cpu_count())
+          from voxcpm import VoxCPM
+          m=VoxCPM.from_pretrained("openbmb/VoxCPM2",load_denoiser=False,device="cpu",optimize=False); print("ready",round(time.time()-t),flush=True)
+          P=next(m.tts_model.parameters()); print(P.dtype,flush=True)
+          for dt in (P.dtype, torch.float32, torch.bfloat16):
+              try:
+                  m.tts_model.to(dt); t=time.time(); a=m.generate(text="सर्दियों में रात का भोजन हल्का रखें, इससे पाचन आसान रहता है और नींद अच्छी आती है।",cfg_value=2.0,inference_timesteps=10); d=len(a)/m.tts_model.sample_rate; print(dt,"gen",round(time.time()-t,1),"audio",round(d,1),"x",round((time.time()-t)/d,1),flush=True)
+              except Exception as e: print(dt,"fail",repr(e)[:300],flush=True)
+          P
+          timeout 1300 python t.py
